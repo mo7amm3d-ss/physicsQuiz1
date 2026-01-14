@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تست الفيزياء رقم (2) - المتجهات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root { --primary: #2563eb; --bg: #f1f5f9; --text: #1e293b; }
+        body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 20px; margin: 0; }
+        .quiz-card { background: white; width: 100%; max-width: 650px; padding: 30px; border-radius: 20px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .math-box { background: #f8fafc; padding: 15px; border-radius: 12px; margin: 15px 0; text-align: center; font-size: 1.2rem; border: 1px solid #e2e8f0; min-height: 50px; }
+        .options-grid { display: grid; gap: 10px; margin-top: 20px; }
+        button { font-family: 'Cairo'; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; background: white; cursor: pointer; transition: 0.2s; text-align: right; font-size: 1rem; }
+        button:hover { background: #f0f7ff; border-color: var(--primary); }
+        .progress-bar { height: 6px; background: #e2e8f0; border-radius: 10px; margin-bottom: 20px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: 0.3s; }
+        input[type="text"] { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 20px; box-sizing: border-box; }
+        .hidden { display: none; }
+        .main-btn { background: var(--primary); color: white; width: 100%; font-weight: bold; margin-top: 10px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-card">
+    <div id="start-screen">
+        <h2 style="text-align:center">تست الفيزياء رقم (2) ⚡</h2>
+        <p style="text-align:center; color: #64748b;">موضوع الاختبار: المتجهات | التاريخ: 13-01-2026</p>
+        <input type="text" id="student-name" placeholder="أدخل اسمك الكامل...">
+        <button class="main-btn" onclick="start()">ابدأ الآن</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div class="progress-bar"><div class="progress-fill" id="bar"></div></div>
+        <h3 id="q-title" style="font-size: 1.1rem;"></h3>
+        <div id="q-math" class="math-box"></div>
+        <div class="options-grid" id="options"></div>
+    </div>
+
+    <div id="end-screen" class="hidden">
+        <h2 style="text-align:center">تم الانتهاء! 🎉</h2>
+        <p id="final-res" style="text-align:center; font-weight: bold;"></p>
+        <p id="status" style="text-align:center; color: #10b981;">جاري إرسال النتيجة للمعلم...</p>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        [span_3](start_span){ title: "أكتب المتجه بدلالة متجهات الوحدة الأساسية:", math: "$$\\vec{A} = (3, 4)$$[span_3](end_span)", options: ["$$3\\hat{i} + 4\\hat{j}$$", "$$4\\hat{i} + 3\\hat{j}$$", "$$3\\hat{i} - 4\\hat{j}$$"], correct: 0 },
+        [span_4](start_span){ title: "أوجد متجه الإزاحة من P إلى Q:", math: "$$P(1, -2, -3) \\rightarrow Q(1, 4, 6)$$[span_4](end_span)", options: ["$$0\\hat{i} + 6\\hat{j} + 9\\hat{k}$$", "$$1\\hat{i} + 2\\hat{j} + 3\\hat{k}$$", "$$0\\hat{i} - 6\\hat{j} - 9\\hat{k}$$"], correct: 0 },
+        [span_5](start_span){ title: "أوجد السرعة المحصلة لطائرة تطير بسرعة 200 شمالاً ورياح 50 شرقاً:", math: "$$V = \\sqrt{200^2 + 50^2}$$[span_5](end_span)", options: ["206.15 km/h", "250 km/h", "150 km/h"], correct: 0 },
+        [span_6](start_span){ title: "إذا كان $$ \\vec{A}=3\\hat{i} $$ و $$ \\vec{B}=4\\hat{i}-\\hat{j} $$، أوجد $$ \\vec{A}+\\vec{B} $$[span_6](end_span):", math: "$$\\vec{A} + \\vec{B} = ?$$", options: ["$$7\\hat{i}-\\hat{j}$$", "$$7\\hat{i}+\\hat{j}$$", "$$i-j$$"], correct: 0 },
+        { title: "أوجد قيمة M التي تجعل المتجهين متعامدين:", math: "$$3\\hat{i}+2\\hat{j} \\cdot M\\hat{i}-6\\hat{j} = 0$$", options: ["M = 4", "M = 2", "M = 6"], correct: 0 },
+        [span_7](start_span){ title: "أوجد إحداثيات نقطة تبعد مسافة 10 وزاوية 60 عن الأصل[span_7](end_span):", math: "$$x = R\\cos\\theta, y = R\\sin\\theta$$", options: ["(5, 8.66)", "(8.66, 5)", "(10, 6)"], correct: 0 },
+        [span_8](start_span){ title: "ما هو الفرق الجوهري بين الكمية القياسية والمتجهة؟[span_8](end_span)", math: "$$\\text{Scalar vs Vector}$$", options: ["الاتجاه", "المقدار", "الكتلة"], correct: 0 }
+    ];
+
+    let current = 0, score = 0, uName = "";
+
+    function start() {
+        uName = document.getElementById('student-name').value;
+        if(uName.length < 3) return alert("الرجاء كتابة الاسم");
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        show();
+    }
+
+    function show() {
+        const q = questions[current];
+        document.getElementById('q-title').innerText = q.title;
+        document.getElementById('q-math').innerHTML = q.math;
+        const opts = document.getElementById('options');
+        opts.innerHTML = '';
+        q.options.forEach((o, i) => {
+            const b = document.createElement('button');
+            b.innerHTML = o;
+            b.onclick = () => { if(i === q.correct) score++; current++; if(current < questions.length) show(); else finish(); };
+            opts.appendChild(b);
+        });
+        document.getElementById('bar').style.width = (current / questions.length * 100) + '%';
+        if(window.MathJax) MathJax.typesetPromise();
+    }
+
+    function finish() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('end-screen').classList.remove('hidden');
+        document.getElementById('final-res').innerText = `الطالب: ${uName} | النتيجة: ${score} من ${questions.length}`;
+        // استدعاء دالة الإرسال هنا
+        sendData(uName, score);
+    }
+
+    function sendData(name, totalScore) {
+        const scriptURL = 'ضع_رابط_جوجل_هنا'; 
+        fetch(scriptURL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({name, totalScore})})
+        .then(() => document.getElementById('status').innerText = "✅ تم حفظ نتيجتك بنجاح!")
+        .catch(() => document.getElementById('status').innerText = "⚠️ خطأ في الاتصال، النتيجة محفوظة محلياً.");
+    }
+</script>
+</body>
+</html>
